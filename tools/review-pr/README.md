@@ -4,16 +4,22 @@ GitHub PR 번호를 기반으로 diff를 읽어 자동 리뷰를 생성하고, �
 
 ## 사전 요구사항
 - **Node.js 18+**: 내장 `fetch` API를 사용합니다.
-- **Ollama**: `qwen3.8:27b` 모델이 로컬에 미리 다운로드되어 있어야 합니다 (기본값).
+- **Ollama**: 실행 중이어야 하고, 쓸 모델을 미리 받아 두어야 합니다. 기본 모델은 없으며 `[model]` 인자나 `OLLAMA_MODEL` 환경변수로 지정합니다.
+
+## 권장 모델
+- 27B~35B급 범용 instruct 모델 또는 코딩 특화 모델. 4비트 양자화 기준 약 17~24GB이며, 메모리(통합 메모리 또는 VRAM) 32GB 이상을 권장합니다.
+- 리뷰를 한국어로 쓰므로 한국어를 지원하는 모델이어야 합니다.
+- diff를 24,000자까지 넣으므로 컨텍스트 16K 이상인 모델을 씁니다.
 - **GitHub CLI (`gh`)**: `gh auth login`으로 인증이 완료되어 있어야 합니다.
 
 ## 환경변수 설정
 - `OLLAMA_HOST` (기본값: `http://localhost:11434`): Ollama 서버 주소입니다.
+- `OLLAMA_MODEL` (필수, `[model]` 인자로 대신 가능): 사용할 Ollama 모델 이름입니다.
 
 웹 검색을 하지 않으므로 검색 API 키는 필요하지 않습니다.
 
 ## 사용법
-### PR 번호만 지정
+### PR 번호만 지정 (모델은 `OLLAMA_MODEL`)
 ```bash
 node tools/review-pr/review-pr.mjs 42
 ```
@@ -25,7 +31,7 @@ node tools/review-pr/review-pr.mjs 42 owner/repo
 
 ### 모델명까지 지정
 ```bash
-node tools/review-pr/review-pr.mjs 42 owner/repo qwen3-coder:30b
+node tools/review-pr/review-pr.mjs 42 owner/repo <모델 이름>
 ```
 
 ## 동작 흐름

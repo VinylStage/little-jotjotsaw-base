@@ -1,13 +1,12 @@
 #!/usr/bin/env node
 // 사용법: node review-pr.mjs <pr-number> [repo] [model]
-// 기본 모델: qwen3.8:27b
+// 모델: [model] 인자 또는 OLLAMA_MODEL 환경변수 (권장: 27B~35B급 범용 또는 코딩 특화 모델, 컨텍스트 16K 이상)
 // repo 생략 시 현재 디렉토리의 git remote origin에서 자동 추론 (owner/repo 형태)
 'use strict';
 
 import { execSync } from 'node:child_process';
 
 const OLLAMA_HOST = process.env.OLLAMA_HOST || 'http://localhost:11434';
-const DEFAULT_MODEL = 'qwen3.8:27b';
 const MAX_DIFF_CHARS = 24000;
 // 자동 생성 파일 — 리뷰 가치가 없고 diff 예산만 소모하므로 제외
 const SKIP_FILE_PATTERNS = [
@@ -21,10 +20,15 @@ const SKIP_FILE_PATTERNS = [
 ];
 
 const [, , prNumberArg, repoArg, modelArg] = process.argv;
-const model = modelArg || DEFAULT_MODEL;
+const model = modelArg || process.env.OLLAMA_MODEL;
 
 if (!prNumberArg || !/^\d+$/.test(prNumberArg)) {
   console.error('사용법: node review-pr.mjs <pr-number> [repo] [model]');
+  process.exit(1);
+}
+
+if (!model) {
+  console.error('[에러] 모델을 지정하세요: [model] 인자 또는 OLLAMA_MODEL 환경변수 (권장: 27B~35B급 범용 또는 코딩 특화 모델)');
   process.exit(1);
 }
 

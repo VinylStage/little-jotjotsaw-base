@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // 사용법: node research-issue.mjs <issue-number> [repo] [model]
-// 기본 모델: qwen3.8-32k
+// 모델: [model] 인자 또는 OLLAMA_MODEL 환경변수 (권장: 27B~35B급 범용 모델, 컨텍스트 32K)
 // repo 생략 시 현재 디렉토리의 git remote origin에서 자동 추론 (owner/repo 형태)
 'use strict';
 
@@ -8,7 +8,7 @@ import { execSync } from 'node:child_process';
 
 const OLLAMA_HOST = process.env.OLLAMA_HOST || 'http://localhost:11434';
 const BRAVE_API_KEY = process.env.BRAVE_API_KEY;
-const DEFAULT_MODEL = 'qwen3.8-32k';
+const NUM_CTX = Number(process.env.OLLAMA_NUM_CTX) || 32768;
 const BROWSER_HEADERS = {
   'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
   'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
@@ -16,10 +16,15 @@ const BROWSER_HEADERS = {
 };
 
 const [, , issueNumberArg, repoArg, modelArg] = process.argv;
-const model = modelArg || DEFAULT_MODEL;
+const model = modelArg || process.env.OLLAMA_MODEL;
 
 if (!issueNumberArg || !/^\d+$/.test(issueNumberArg)) {
   console.error('사용법: node research-issue.mjs <issue-number> [repo] [model]');
+  process.exit(1);
+}
+
+if (!model) {
+  console.error('[에러] 모델을 지정하세요: [model] 인자 또는 OLLAMA_MODEL 환경변수 (권장: 27B~35B급 범용 모델)');
   process.exit(1);
 }
 
@@ -68,7 +73,7 @@ async function ollamaGenerate(prompt) {
     res = await fetch(`${OLLAMA_HOST}/api/generate`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model, prompt, stream: false }),
+      body: JSON.stringify({ model, prompt, stream: false, options: { num_ctx: NUM_CTX } }),
       signal: AbortSignal.timeout(180000),
     });
   } catch (e) {

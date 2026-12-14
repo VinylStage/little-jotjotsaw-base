@@ -11,10 +11,10 @@
 User (총사령관, 최종 컨펌)
  └── EVA (Claude Cowork, 오케스트레이터)
       ├── AXEL (Claude Code, bash 실행 + 로직 설계)
-      │    ├── FORGE (qwen3-coder:30b, 코드/UI 구현)
-      │    └── VANCE (qwen3-30b-32k, 문서/범용 실무)
+      │    ├── FORGE (30B급 코딩 특화 로컬 모델, 코드/UI 구현)
+      │    └── VANCE (30B급 범용 로컬 모델, 문서/범용 실무)
       ├── NEXUS (보조 Cowork, 계획 수립 + 스케줄링)
-      └── ORACLE (deepseek-r1:70b, 고난이도 추론 — 단독 동기 호출만)
+      └── ORACLE (70B급 추론 로컬 모델, 고난이도 추론 — 단독 동기 호출만)
 ```
 
 ### 역할 분리 원칙
@@ -43,7 +43,7 @@ FORGE/VANCE/ORACLE (구현)
 pkill -f "curl.*11434" 2>/dev/null; sleep 2
 curl -s http://localhost:11434/api/tags > /dev/null || echo "Ollama 응답 없음"
 curl -s --max-time 480 http://localhost:11434/api/generate \
-  -d '{"model":"deepseek-r1:70b","prompt":"...","stream":false}'
+  -d '{"model":"<70B급 추론 모델>","prompt":"...","stream":false}'
 ```
 
 - ORACLE 응답 기준: 4096 ctx, 1200 tokens → 3~5분. 8분 초과 시 kill 후 재시도
@@ -448,3 +448,5 @@ docs: ARCHITECTURE.md Phase 2 API 엔드포인트 갱신
 ---
 
 *마지막 갱신: 2026-07-21 | 기반 프로젝트: `<프로젝트명>` (작성 시 실제 프로젝트명으로 교체)*
+
+2026-12-14: 조직도와 ORACLE 호출 예시의 모델 이름을 모델 급(30B급, 70B급)으로 교체
