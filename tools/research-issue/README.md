@@ -4,7 +4,12 @@ GitHub 이슈 번호를 기반으로 자동으로 자료조사를 수행하고, 
 
 ## 사전 요구사항
 - **Node.js 18+**: 내장 `fetch` API를 사용합니다.
-- **Ollama**: `qwen3-30b-32k` 모델이 로컬에 미리 다운로드되어 있어야 합니다 (기본값).
+- **Ollama**: `qwen3.8-32k` 모델이 로컬에 있어야 합니다 (기본값). `qwen3.8:27b`에 컨텍스트 32K를 고정한 로컬 별칭이며, 다음과 같이 만듭니다.
+  ```bash
+  ollama pull qwen3.8:27b
+  printf 'FROM qwen3.8:27b\nPARAMETER num_ctx 32768\n' > /tmp/Modelfile.qwen38-32k
+  ollama create qwen3.8-32k -f /tmp/Modelfile.qwen38-32k
+  ```
 - **GitHub CLI (`gh`)**: `gh auth login`으로 인증이 완료되어 있어야 합니다.
 
 ## 환경변수 설정
@@ -31,7 +36,7 @@ node tools/research-issue/research-issue.mjs 123 owner/repo
 
 ### 모델명까지 지정
 ```bash
-node tools/research-issue/research-issue.mjs 123 owner/repo qwen3-30b-32k
+node tools/research-issue/research-issue.mjs 123 owner/repo qwen3.8-32k
 ```
 
 ## 동작 흐름
