@@ -10,7 +10,7 @@ description: GitHub PR의 diff를 로컬 Ollama로 분석해 리뷰 초안을 �
 아래를 먼저 확인하고, 실패하면 사용자에게 무엇이 안 되어 있는지 알려주고 중단한다 — 스크립트를 억지로 실행해서 알 수 없는 에러를 내지 말 것.
 
 1. **Node.js 18+**: `node --version`
-2. **Ollama 실행 중**: `curl -s http://localhost:11434/api/tags` (또는 `$OLLAMA_HOST`) 가 응답하는지 확인. 모델(`qwen3.6:27b`, 기본값)이 `ollama list`에 있는지도 확인.
+2. **Ollama 실행 중**: `curl -s http://localhost:11434/api/tags` (또는 `$OLLAMA_HOST`) 가 응답하는지 확인. 모델(`qwen3.8:27b`, 기본값)이 `ollama list`에 있는지도 확인.
 3. **gh CLI 인증**: `gh auth status`
 
 ## 실행
@@ -21,7 +21,7 @@ node tools/review-pr/review-pr.mjs <pr-number> [repo] [model]
 
 - `<pr-number>`: 필수
 - `[repo]`: 생략하면 현재 디렉토리의 git remote origin에서 자동 추론. 다른 레포의 PR을 리뷰하려면 `owner/repo` 형식으로 명시
-- `[model]`: 생략하면 `qwen3.6:27b`
+- `[model]`: 생략하면 `qwen3.8:27b`
 
 ## 동작 및 결과
 

@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 // 사용법: node review-pr.mjs <pr-number> [repo] [model]
-// 기본 모델: qwen3.6:27b
+// 기본 모델: qwen3.8:27b
 // repo 생략 시 현재 디렉토리의 git remote origin에서 자동 추론 (owner/repo 형태)
 'use strict';
 
 import { execSync } from 'node:child_process';
 
 const OLLAMA_HOST = process.env.OLLAMA_HOST || 'http://localhost:11434';
-const DEFAULT_MODEL = 'qwen3.6:27b';
+const DEFAULT_MODEL = 'qwen3.8:27b';
 const MAX_DIFF_CHARS = 24000;
 // 자동 생성 파일 — 리뷰 가치가 없고 diff 예산만 소모하므로 제외
 const SKIP_FILE_PATTERNS = [
