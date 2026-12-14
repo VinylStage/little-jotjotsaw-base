@@ -4,27 +4,31 @@ GitHub 이슈 번호를 기반으로 자동으로 자료조사를 수행하고, 
 
 ## 사전 요구사항
 - **Node.js 18+**: 내장 `fetch` API를 사용합니다.
-- **Ollama**: `qwen3.8-32k` 모델이 로컬에 있어야 합니다 (기본값). `qwen3.8:27b`에 컨텍스트 32K를 고정한 로컬 별칭이며, 다음과 같이 만듭니다.
-  ```bash
-  ollama pull qwen3.8:27b
-  printf 'FROM qwen3.8:27b\nPARAMETER num_ctx 32768\n' > /tmp/Modelfile.qwen38-32k
-  ollama create qwen3.8-32k -f /tmp/Modelfile.qwen38-32k
-  ```
+- **Ollama**: 실행 중이어야 하고, 쓸 모델을 미리 받아 두어야 합니다. 기본 모델은 없으며 `[model]` 인자나 `OLLAMA_MODEL` 환경변수로 지정합니다.
+
+## 권장 모델
+- 27B~35B급 범용 instruct 모델. 4비트 양자화 기준 약 17~24GB이며, 메모리(통합 메모리 또는 VRAM) 32GB 이상을 권장합니다.
+- 한국어 요약을 생성하므로 한국어를 지원하는 모델이어야 합니다.
+- 컨텍스트는 32K를 씁니다. 스크립트가 요청마다 `num_ctx`를 32768로 넘기며, `OLLAMA_NUM_CTX`로 바꿀 수 있습니다.
+- thinking(추론) 모델도 쓸 수 있습니다. Ollama가 추론을 별도 필드로 나누고, 스크립트는 본문만 읽습니다.
 - **GitHub CLI (`gh`)**: `gh auth login`으로 인증이 완료되어 있어야 합니다.
 
 ## 환경변수 설정
 `.env.example` 파일을 `.env`로 복사하여 설정합니다.
 - `BRAVE_API_KEY` (선택): Brave Search API 키. 미설정 시 DuckDuckGo로 폴백됩니다.
 - `OLLAMA_HOST` (기본값: `http://localhost:11434`): Ollama 서버 주소입니다.
+- `OLLAMA_MODEL` (필수, `[model]` 인자로 대신 가능): 사용할 Ollama 모델 이름입니다.
+- `OLLAMA_NUM_CTX` (기본값: `32768`): 요청마다 넘기는 컨텍스트 길이입니다.
 
 예시 `.env` 파일:
 ```env
 BRAVE_API_KEY=your_brave_api_key_here
 OLLAMA_HOST=http://localhost:11434
+OLLAMA_MODEL=<27B~35B급 모델 이름>
 ```
 
 ## 사용법
-### 이슈 번호만 지정
+### 이슈 번호만 지정 (모델은 `OLLAMA_MODEL`)
 ```bash
 node tools/research-issue/research-issue.mjs 123
 ```
@@ -36,7 +40,7 @@ node tools/research-issue/research-issue.mjs 123 owner/repo
 
 ### 모델명까지 지정
 ```bash
-node tools/research-issue/research-issue.mjs 123 owner/repo qwen3.8-32k
+node tools/research-issue/research-issue.mjs 123 owner/repo <모델 이름>
 ```
 
 ## 동작 흐름

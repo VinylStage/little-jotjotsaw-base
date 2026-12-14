@@ -56,12 +56,12 @@ check("반려 사유 기록", s.get("rejected_reason") == "근거 부족", s.get
 check("반려 시 reviewed 로 안 바뀜", "status: draft" in s.get("output", ""))
 
 print("\n[5] oracle 트랙 — 다른 모델 상주 시 차단 (병렬 금지)")
-a = app(resident=["qwen3-coder:30b"])
+a = app(resident=["local-coder:30b"])
 cfg = {"configurable": {"thread_id": "t5"}}
 s = a.invoke({"track": "oracle", "task": "아키텍처 검증", "log": []}, cfg)
 check("차단됨", bool(s.get("blocked_reason")), s.get("blocked_reason"))
 check("oracle 호출 안 됨", not s.get("output"))
-check("차단 사유에 상주 모델명 포함", "qwen3-coder:30b" in s.get("blocked_reason", ""))
+check("차단 사유에 상주 모델명 포함", "local-coder:30b" in s.get("blocked_reason", ""))
 
 print("\n[6] oracle 트랙 — 상주 모델 없으면 실행")
 a = app(resident=[])

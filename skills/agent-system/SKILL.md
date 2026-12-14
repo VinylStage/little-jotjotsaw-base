@@ -11,10 +11,10 @@ description: 이 조직의 에이전트 역할 분담(EVA/AXEL/FORGE/VANCE/NEXUS
 User (총사령관, 최종 컨펌)
  └── EVA (Claude Cowork, 오케스트레이터)
       ├── AXEL (Claude Code, bash 실행 + 로직 설계)
-      │    ├── FORGE (qwen3-coder:30b, 코드/UI 구현)
-      │    └── VANCE (qwen3-30b-32k, 문서/범용 실무)
+      │    ├── FORGE (30B급 코딩 특화 로컬 모델, 코드/UI 구현)
+      │    └── VANCE (30B급 범용 로컬 모델, 문서/범용 실무)
       ├── NEXUS (보조 Cowork, 계획 수립 + 스케줄링)
-      └── ORACLE (deepseek-r1:70b, 고난이도 추론 — 단독 동기 호출만)
+      └── ORACLE (70B급 추론 로컬 모델, 고난이도 추론 — 단독 동기 호출만)
 ```
 
 ## 역할별 담당
